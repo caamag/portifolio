@@ -2,6 +2,8 @@ import styled from "styled-components";
 import type { ReactNode } from "react";
 import { theme } from "../global/theme";
 import Reveal from "./Reveal";
+import SplitText from "../fx/SplitText";
+import Scramble from "../fx/Scramble";
 
 const Wrapper = styled.div<{ $center: boolean }>`
   max-width: 680px;
@@ -26,6 +28,14 @@ export const Eyebrow = styled.span`
     width: 18px;
     height: 1px;
     background: ${theme.accent};
+    box-shadow: 0 0 8px ${theme.accent};
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 700ms 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .is-visible &::before {
+    transform: scaleX(1);
   }
 `;
 
@@ -40,6 +50,14 @@ const Subtitle = styled.p`
   margin-top: 16px;
   color: ${theme.muted};
   font-size: 17px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 900ms 450ms ease, transform 900ms 450ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  .is-visible & {
+    opacity: 1;
+    transform: none;
+  }
 `;
 
 type Props = {
@@ -50,10 +68,14 @@ type Props = {
 };
 
 const SectionHeading = ({ eyebrow, title, subtitle, center = false }: Props) => (
-  <Reveal>
+  <Reveal duration={500}>
     <Wrapper $center={center}>
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <Title>{title}</Title>
+      <Eyebrow>
+        <Scramble text={eyebrow} />
+      </Eyebrow>
+      <Title>
+        <SplitText delay={120}>{title}</SplitText>
+      </Title>
       {subtitle && <Subtitle>{subtitle}</Subtitle>}
     </Wrapper>
   </Reveal>

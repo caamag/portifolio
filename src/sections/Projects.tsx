@@ -1,7 +1,7 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { FiArrowUpRight } from "react-icons/fi";
 import { theme } from "../global/theme";
-import { Container, Section, GradientText, glass } from "../global/styles";
+import { Container, Section, GradientText, glass, tiltable, floatY } from "../global/styles";
 import { PROJECTS } from "../data/content";
 import SectionHeading from "../components/SectionHeading";
 import Reveal from "../components/Reveal";
@@ -19,23 +19,51 @@ const Grid = styled.div`
   }
 `;
 
+const gridMove = keyframes`
+  to { background-position: 28px 28px, 28px 28px; }
+`;
+
+const shine = keyframes`
+  from { transform: translateX(-100%) skewX(-20deg); }
+  to   { transform: translateX(250%) skewX(-20deg); }
+`;
+
 const ProjectCard = styled.a<{ $glow: string }>`
   ${glass};
+  ${tiltable("-10px")};
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  transition: transform 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
 
   &:hover {
-    transform: translateY(-6px);
     border-color: ${theme.borderStrong};
-    box-shadow: 0 30px 60px -30px ${(p) => p.$glow};
+    box-shadow: 0 40px 70px -30px ${(p) => p.$glow};
   }
 
   &:hover .cover::before {
     opacity: 1;
-    transform: scale(1.1);
+    transform: scale(1.25);
+  }
+
+  &:hover .cover {
+    animation: ${gridMove} 1.2s linear infinite;
+  }
+
+  &:hover .cover::after {
+    animation: ${shine} 900ms ease;
+  }
+
+  &:hover .cover img,
+  &:hover .cover .wordmark {
+    scale: 1.1;
+  }
+
+  h3 {
+    transition: color 250ms;
+  }
+  &:hover h3 {
+    color: ${theme.accent};
   }
 
   &:hover .arrow {
@@ -64,7 +92,27 @@ const Cover = styled.div<{ $glow: string }>`
     inset: 0;
     background: radial-gradient(circle at 50% 60%, ${(p) => p.$glow}, transparent 65%);
     opacity: 0.7;
-    transition: opacity 300ms ease, transform 500ms ease;
+    transition: opacity 300ms ease, transform 700ms ease;
+  }
+
+  /* light streak on hover */
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+    transform: translateX(-100%) skewX(-20deg);
+    pointer-events: none;
+  }
+
+  img,
+  .wordmark {
+    animation: ${floatY} 5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -1.3s);
+    transition: scale 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   img {
@@ -171,10 +219,26 @@ const TechList = styled.ul`
     border-radius: 8px;
     border: 1px solid ${theme.border};
     background: rgba(15, 23, 42, 0.6);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 400ms ease, transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-color 200ms, color 200ms;
+    transition-delay: calc(500ms + var(--t) * 70ms);
 
     svg {
       color: ${theme.accent};
     }
+  }
+
+  .is-visible & li {
+    opacity: 1;
+    transform: none;
+  }
+
+  a:hover & li {
+    border-color: rgba(34, 211, 238, 0.3);
+    color: ${theme.text};
+    transition-delay: 0ms;
   }
 `;
 
@@ -187,7 +251,7 @@ const Arrow = styled.span`
   display: grid;
   place-items: center;
   font-size: 18px;
-  transition: all 200ms ease;
+  transition: all 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
 `;
 
 const Projects = () => (
@@ -204,9 +268,16 @@ const Projects = () => (
       />
       <Grid>
         {PROJECTS.map((p, i) => (
-          <Reveal key={p.title} delay={(i % 3) * 90}>
-            <ProjectCard href={p.href} target="_blank" rel="noreferrer" $glow={p.glow}>
-              <Cover className="cover" $glow={p.glow}>
+          <Reveal key={p.title} delay={(i % 3) * 120} variant="flip">
+            <ProjectCard
+              href={p.href}
+              target="_blank"
+              rel="noreferrer"
+              $glow={p.glow}
+              data-tilt="9"
+              data-cursor="view"
+            >
+              <Cover className="cover" $glow={p.glow} style={{ ["--i" as string]: i }}>
                 <Tag>{p.category}</Tag>
                 <Index>{String(i + 1).padStart(2, "0")}</Index>
                 {p.logo ? (
@@ -219,7 +290,7 @@ const Projects = () => (
                     }}
                   />
                 ) : p.wordmark ? (
-                  <Wordmark>
+                  <Wordmark className="wordmark">
                     <strong>{p.wordmark.title}</strong>
                     {p.wordmark.caption && <span>{p.wordmark.caption}</span>}
                   </Wordmark>
@@ -230,8 +301,8 @@ const Projects = () => (
                 <p>{p.description}</p>
                 <Footer>
                   <TechList>
-                    {p.tech.map(({ name, icon: Icon }) => (
-                      <li key={name}>
+                    {p.tech.map(({ name, icon: Icon }, t) => (
+                      <li key={name} style={{ ["--t" as string]: t }}>
                         <Icon /> {name}
                       </li>
                     ))}

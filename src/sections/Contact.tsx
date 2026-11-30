@@ -1,17 +1,53 @@
 import { useState, type FormEvent } from "react";
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { FiSend } from "react-icons/fi";
 import { FaGithub, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
 import { theme } from "../global/theme";
-import { Container, Section, GradientText, glass } from "../global/styles";
+import { Container, Section, GradientText, glass, spinAngle, sweep } from "../global/styles";
 import { LINKS, whatsappWithText } from "../data/content";
 import { Eyebrow } from "../components/SectionHeading";
 import Reveal from "../components/Reveal";
+import SplitText from "../fx/SplitText";
+import Scramble from "../fx/Scramble";
+
+const orbit = keyframes`
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(140px, -60px) scale(1.2); }
+  66%      { transform: translate(60px, -160px) scale(0.9); }
+`;
+
+const fly = keyframes`
+  0%   { transform: translate(0, 0); opacity: 1; }
+  45%  { transform: translate(18px, -18px); opacity: 0; }
+  55%  { transform: translate(-18px, 18px); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+`;
 
 const Panel = styled.div`
   ${glass};
   position: relative;
   overflow: hidden;
+
+  /* animated gradient border */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--angle),
+      transparent 0 60%,
+      rgba(34, 211, 238, 0.9) 75%,
+      rgba(129, 140, 248, 0.9) 85%,
+      transparent 95%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: ${spinAngle} 6s linear infinite;
+    pointer-events: none;
+  }
   padding: 48px;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -27,6 +63,7 @@ const Panel = styled.div`
     border-radius: 50%;
     background: radial-gradient(circle, rgba(34, 211, 238, 0.18), transparent 65%);
     pointer-events: none;
+    animation: ${orbit} 16s ease-in-out infinite;
   }
 
   @media (max-width: 900px) {
@@ -52,6 +89,13 @@ const Intro = styled.div`
     margin-top: 16px;
     color: ${theme.muted};
     font-size: 17px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 800ms 500ms ease, transform 800ms 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .is-visible & > p {
+    opacity: 1;
+    transform: none;
   }
 `;
 
@@ -69,11 +113,28 @@ const Channel = styled.a`
   border-radius: 14px;
   border: 1px solid ${theme.border};
   background: rgba(6, 9, 18, 0.5);
-  transition: border-color 150ms, transform 150ms;
+  opacity: 0;
+  transform: translateX(-40px);
+  transition: border-color 200ms, background 200ms, opacity 700ms ease,
+    transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(650ms + var(--d) * 120ms);
+
+  .is-visible & {
+    opacity: 1;
+    transform: none;
+  }
 
   &:hover {
     border-color: rgba(34, 211, 238, 0.4);
-    transform: translateX(4px);
+    background: rgba(34, 211, 238, 0.05);
+    transform: translateX(8px);
+    transition-delay: 0ms;
+  }
+
+  &:hover .icon {
+    transform: rotate(-10deg) scale(1.12);
+    background: ${theme.accent};
+    color: #04121a;
   }
 
   .icon {
@@ -85,6 +146,7 @@ const Channel = styled.a`
     font-size: 18px;
     color: ${theme.accent};
     background: rgba(34, 211, 238, 0.1);
+    transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1), background 200ms, color 200ms;
   }
 
   small {
@@ -118,6 +180,21 @@ const Form = styled.form`
     grid-column: 1 / -1;
   }
 
+  > * {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 700ms ease, transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  ${[1, 2, 3, 4, 5, 6].map((n) => `> *:nth-child(${n}) { transition-delay: ${300 + n * 100}ms; }`).join("\n")}
+  .is-visible & > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  label:focus-within {
+    color: ${theme.accent};
+  }
+
   input,
   select,
   textarea {
@@ -130,7 +207,7 @@ const Form = styled.form`
     font: inherit;
     font-size: 15px;
     outline: none;
-    transition: border-color 150ms, box-shadow 150ms;
+    transition: border-color 200ms, box-shadow 300ms, transform 300ms;
 
     &::placeholder {
       color: ${theme.subtle};
@@ -138,7 +215,8 @@ const Form = styled.form`
 
     &:focus {
       border-color: ${theme.accent};
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15), 0 0 30px -8px rgba(34, 211, 238, 0.6);
+      transform: translateY(-1px);
     }
   }
 
@@ -169,11 +247,41 @@ const Submit = styled.button`
   color: #04121a;
   background: ${theme.gradient};
   box-shadow: 0 10px 30px -10px rgba(34, 211, 238, 0.6);
-  transition: transform 180ms, box-shadow 180ms;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: box-shadow 180ms;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 30%;
+    z-index: -1;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: translateX(-120%) skewX(-20deg);
+    animation: ${sweep} 3.2s 1s ease-in-out infinite;
+  }
+
+  .is-visible & {
+    transition: opacity 700ms ease, transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms;
+    transition-delay: 0ms, 0ms, 0ms;
+    transform: translate3d(var(--mx, 0px), calc(var(--my, 0px) + var(--lift, 0px)), 0);
+  }
 
   &:hover {
-    transform: translateY(-2px);
+    --lift: -2px;
     box-shadow: 0 16px 40px -10px rgba(34, 211, 238, 0.75);
+  }
+
+  &:hover svg {
+    animation: ${fly} 700ms ease;
+  }
+
+  &:active {
+    --lift: 1px;
   }
 `;
 
@@ -215,12 +323,16 @@ const Contact = () => {
   return (
     <Section id="contato">
       <Container>
-        <Reveal>
+        <Reveal variant="scale" duration={1000}>
           <Panel>
             <Intro>
-              <Eyebrow>Vamos trabalhar juntos</Eyebrow>
+              <Eyebrow>
+                <Scramble text="Vamos trabalhar juntos" />
+              </Eyebrow>
               <h2>
-                Tem um projeto em mente? <GradientText>Vamos tirá-lo do papel.</GradientText>
+                <SplitText delay={150}>
+                  Tem um projeto em mente? <GradientText>Vamos tirá-lo do papel.</GradientText>
+                </SplitText>
               </h2>
               <p>
                 Conte um pouco sobre sua ideia e eu retorno com uma proposta. Respondo
@@ -228,21 +340,21 @@ const Contact = () => {
               </p>
 
               <Channels>
-                <Channel href={LINKS.whatsapp} target="_blank" rel="noreferrer">
+                <Channel href={LINKS.whatsapp} target="_blank" rel="noreferrer" style={{ ["--d" as string]: 0 }}>
                   <div className="icon"><FaWhatsapp /></div>
                   <div>
                     <small>WhatsApp</small>
                     <span>+55 (11) 96619-7683</span>
                   </div>
                 </Channel>
-                <Channel href={LINKS.linkedin} target="_blank" rel="noreferrer">
+                <Channel href={LINKS.linkedin} target="_blank" rel="noreferrer" style={{ ["--d" as string]: 1 }}>
                   <div className="icon"><FaLinkedinIn /></div>
                   <div>
                     <small>LinkedIn</small>
                     <span>in/caio-lopes-programador</span>
                   </div>
                 </Channel>
-                <Channel href={LINKS.github} target="_blank" rel="noreferrer">
+                <Channel href={LINKS.github} target="_blank" rel="noreferrer" style={{ ["--d" as string]: 2 }}>
                   <div className="icon"><FaGithub /></div>
                   <div>
                     <small>GitHub</small>
@@ -278,7 +390,7 @@ const Contact = () => {
                   placeholder="Descreva sua ideia, objetivos e prazo desejado..."
                 />
               </label>
-              <Submit type="submit">
+              <Submit type="submit" data-magnetic="0.15">
                 Enviar mensagem <FiSend />
               </Submit>
               <Note>Sua mensagem será aberta no WhatsApp, pronta para enviar.</Note>
