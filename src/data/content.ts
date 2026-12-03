@@ -4,6 +4,7 @@ import type { IconType } from "react-icons";
 import Kanban from "../assets/Kanban-logo.png";
 import Message from "../assets/conciex-messaging.png";
 import Lumio from "../assets/logo-lumio.png";
+import KliqLogo from "../assets/kliq-logo.svg";
 
 // Tech icons
 import { FaHtml5, FaCss3Alt, FaNodeJs, FaGitAlt } from "react-icons/fa";
@@ -148,6 +149,17 @@ export type Project = {
 };
 
 export const PROJECTS: Project[] = [
+  {
+    title: "Kliq — minha startup de software",
+    category: "Startup · Fundador",
+    description:
+      "Startup de desenvolvimento de software que fundei: sistemas, sites, aplicativos e automações sob medida, com IA acelerando cada etapa do processo.",
+    href: "https://kliq-website.vercel.app/",
+    logo: KliqLogo,
+    logoHeight: 40,
+    glow: "rgba(135, 197, 58, 0.4)",
+    tech: [TECH.react, TECH.ts, TECH.tailwind],
+  },
   {
     title: "Plataforma de mensageria",
     category: "Plataforma SaaS",
