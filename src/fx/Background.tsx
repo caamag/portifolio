@@ -92,7 +92,6 @@ const Background = () => {
     let w = 0;
     let h = 0;
     let particles: P[] = [];
-    const mouse = { x: -9999, y: -9999 };
     let raf = 0;
     let scrollY = window.scrollY;
 
@@ -122,15 +121,6 @@ const Background = () => {
       scrollY = window.scrollY;
 
       for (const p of particles) {
-        // cursor repulsion
-        const mx = p.x - mouse.x;
-        const my = p.y - mouse.y;
-        const md = mx * mx + my * my;
-        if (md < 150 * 150) {
-          const f = (1 - Math.sqrt(md) / 150) * 0.6;
-          p.vx += (mx / (Math.sqrt(md) + 0.01)) * f;
-          p.vy += (my / (Math.sqrt(md) + 0.01)) * f;
-        }
         p.vx *= 0.96;
         p.vy *= 0.96;
         p.vx += (Math.random() - 0.5) * 0.02;
@@ -160,17 +150,6 @@ const Background = () => {
             ctx.stroke();
           }
         }
-        // links to the cursor
-        const cx = a.x - mouse.x;
-        const cy = a.y - mouse.y;
-        const cd = cx * cx + cy * cy;
-        if (cd < 200 * 200) {
-          ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - Math.sqrt(cd) / 200) * 0.45})`;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.stroke();
-        }
       }
 
       for (const p of particles) {
@@ -182,13 +161,6 @@ const Background = () => {
       raf = requestAnimationFrame(draw);
     };
 
-    const onMove = (e: PointerEvent) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    };
-    const onOut = () => {
-      mouse.x = mouse.y = -9999;
-    };
     const onVisibility = () => {
       cancelAnimationFrame(raf);
       if (!document.hidden) raf = requestAnimationFrame(draw);
@@ -197,14 +169,10 @@ const Background = () => {
     resize();
     raf = requestAnimationFrame(draw);
     window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("mouseleave", onOut);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("mouseleave", onOut);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);

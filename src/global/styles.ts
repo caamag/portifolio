@@ -61,19 +61,6 @@ export const GobalStyle = createGlobalStyle`
 
   ::selection { background: rgba(34, 211, 238, 0.3); }
 
-  /* custom cursor (desktop only) replaces the native one */
-  html.has-cursor,
-  html.has-cursor * {
-    cursor: none !important;
-  }
-  html.has-cursor input,
-  html.has-cursor textarea {
-    cursor: text !important;
-  }
-  html.has-cursor select {
-    cursor: pointer !important;
-  }
-
   ::-webkit-scrollbar { width: 10px; }
   ::-webkit-scrollbar-track { background: ${theme.bg}; }
   ::-webkit-scrollbar-thumb {

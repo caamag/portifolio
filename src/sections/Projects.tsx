@@ -275,7 +275,6 @@ const Projects = () => (
               rel="noreferrer"
               $glow={p.glow}
               data-tilt="9"
-              data-cursor="view"
             >
               <Cover className="cover" $glow={p.glow} style={{ ["--i" as string]: i }}>
                 <Tag>{p.category}</Tag>
