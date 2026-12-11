@@ -154,7 +154,7 @@ export const PROJECTS: Project[] = [
     category: "Startup · Fundador",
     description:
       "Startup de desenvolvimento de software que fundei: sistemas, sites, aplicativos e automações sob medida, com IA acelerando cada etapa do processo.",
-    href: "https://kliq-website.vercel.app/",
+    href: "https://www.kliq.website/",
     logo: KliqLogo,
     logoHeight: 40,
     glow: "rgba(135, 197, 58, 0.4)",
