@@ -1,8 +1,10 @@
 import styled, { keyframes } from "styled-components";
 import { FiArrowUpRight } from "react-icons/fi";
 import { theme } from "../global/theme";
-import { Container, Section, GradientText, glass, tiltable, floatY } from "../global/styles";
+import { Container, Section, glass, tiltable, floatY } from "../global/styles";
 import { PROJECTS } from "../data/content";
+import { useLang } from "../i18n/context";
+import { highlight } from "../i18n/highlight";
 import SectionHeading from "../components/SectionHeading";
 import Reveal from "../components/Reveal";
 
@@ -254,21 +256,21 @@ const Arrow = styled.span`
   transition: all 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
 `;
 
-const Projects = () => (
+const Projects = () => {
+  const { t } = useLang();
+  return (
   <Section id="projetos">
     <Container>
       <SectionHeading
-        eyebrow="Projetos selecionados"
-        title={
-          <>
-            Trabalhos que estão <GradientText>no ar</GradientText>
-          </>
-        }
-        subtitle="Plataformas SaaS, portais de atendimento, e-commerce, design system e páginas de vendas — projetos reais, usados por empresas e seus clientes todos os dias."
+        eyebrow={t.projects.eyebrow}
+        title={highlight(t.projects.title)}
+        subtitle={t.projects.subtitle}
       />
       <Grid>
-        {PROJECTS.map((p, i) => (
-          <Reveal key={p.title} delay={(i % 3) * 120} variant="flip">
+        {PROJECTS.map((p, i) => {
+          const copy = t.projects.items[i];
+          return (
+          <Reveal key={p.href} delay={(i % 3) * 120} variant="flip">
             <ProjectCard
               href={p.href}
               target="_blank"
@@ -277,27 +279,27 @@ const Projects = () => (
               data-tilt="9"
             >
               <Cover className="cover" $glow={p.glow} style={{ ["--i" as string]: i }}>
-                <Tag>{p.category}</Tag>
+                <Tag>{copy.category}</Tag>
                 <Index>{String(i + 1).padStart(2, "0")}</Index>
                 {p.logo ? (
                   <img
                     src={p.logo}
-                    alt={p.title}
+                    alt={copy.title}
                     style={{
                       height: p.logoHeight ?? 32,
                       filter: p.invertLogo ? "invert(1)" : undefined,
                     }}
                   />
-                ) : p.wordmark ? (
+                ) : copy.wordmark ? (
                   <Wordmark className="wordmark">
-                    <strong>{p.wordmark.title}</strong>
-                    {p.wordmark.caption && <span>{p.wordmark.caption}</span>}
+                    <strong>{copy.wordmark.title}</strong>
+                    {copy.wordmark.caption && <span>{copy.wordmark.caption}</span>}
                   </Wordmark>
                 ) : null}
               </Cover>
               <Body>
-                <h3>{p.title}</h3>
-                <p>{p.description}</p>
+                <h3>{copy.title}</h3>
+                <p>{copy.description}</p>
                 <Footer>
                   <TechList>
                     {p.tech.map(({ name, icon: Icon }, t) => (
@@ -313,10 +315,12 @@ const Projects = () => (
               </Body>
             </ProjectCard>
           </Reveal>
-        ))}
+          );
+        })}
       </Grid>
     </Container>
   </Section>
-);
+  );
+};
 
 export default Projects;

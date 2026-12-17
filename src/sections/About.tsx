@@ -2,8 +2,13 @@ import styled, { keyframes } from "styled-components";
 import { FiBriefcase, FiMapPin, FiCalendar, FiCircle } from "react-icons/fi";
 import { FiArrowUpRight } from "react-icons/fi";
 import { theme } from "../global/theme";
-import { Container, Section, Card, GradientText, GhostButton, tiltable, spotlight } from "../global/styles";
+import { Container, Section, Card, GhostButton, tiltable, spotlight } from "../global/styles";
 import { LINKS, STACK_GROUPS } from "../data/content";
+import { useLang } from "../i18n/context";
+import { highlight } from "../i18n/highlight";
+
+/** Alternating plain / <strong> fragments: ["text ", "Bold", " text"]. */
+const rich = (parts: string[]) => parts.map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : p));
 import SectionHeading from "../components/SectionHeading";
 import Reveal from "../components/Reveal";
 
@@ -231,63 +236,52 @@ const Chip = styled.span`
   }
 `;
 
-const About = () => (
+const About = () => {
+  const { t } = useLang();
+  const a = t.about;
+  return (
   <Section id="sobre">
     <Container>
       <SectionHeading
-        eyebrow="Sobre mim"
-        title={
-          <>
-            Tecnologia a serviço do <GradientText>seu negócio</GradientText>
-          </>
-        }
-        subtitle="Mais do que escrever código, eu entrego soluções que resolvem problemas reais e trazem retorno."
+        eyebrow={a.eyebrow}
+        title={highlight(a.title)}
+        subtitle={a.subtitle}
       />
 
       <Grid>
         <Reveal variant="left">
           <Story data-tilt="3">
-            <h3>Olá, eu sou o Caio <span className="wave">👋</span></h3>
-            <p>
-              Iniciei minha jornada em 2023 como desenvolvedor Front-end e consultor Zendesk,
-              unindo a criação de soluções personalizadas — automações, gatilhos e configurações
-              nativas — ao desenvolvimento de interfaces com <strong>React</strong>. Com o tempo,
-              me dediquei totalmente ao desenvolvimento, expandindo para{" "}
-              <strong>React Native</strong> e back-end com <strong>Node.js</strong>.
-            </p>
-            <p>
-              Hoje atuo na <strong>BCR.CX</strong>, onde sou responsável pelo front-end de diversos
-              produtos, com foco em aplicações que rodam dentro da Zendesk e integrações com APIs
-              e fluxos de atendimento.
-            </p>
+            <h3>{a.hello} <span className="wave">👋</span></h3>
+            <p>{rich(a.p1)}</p>
+            <p>{rich(a.p2)}</p>
 
             <InfoGrid>
               <Info style={{ ["--d" as string]: 0 }}>
                 <div className="icon"><FiBriefcase /></div>
                 <div>
-                  <small>Atuação</small>
-                  <span>Desenvolvedor Full-stack</span>
+                  <small>{a.info.role}</small>
+                  <span>{a.info.roleValue}</span>
                 </div>
               </Info>
               <Info style={{ ["--d" as string]: 1 }}>
                 <div className="icon"><FiMapPin /></div>
                 <div>
-                  <small>Localização</small>
-                  <span>Brasil · Remoto</span>
+                  <small>{a.info.location}</small>
+                  <span>{a.info.locationValue}</span>
                 </div>
               </Info>
               <Info style={{ ["--d" as string]: 2 }}>
                 <div className="icon"><FiCalendar /></div>
                 <div>
-                  <small>Desenvolvendo desde</small>
+                  <small>{a.info.since}</small>
                   <span>2023</span>
                 </div>
               </Info>
               <Info style={{ ["--d" as string]: 3 }}>
                 <div className="icon"><FiCircle /></div>
                 <div>
-                  <small>Disponibilidade</small>
-                  <span className="online"><FiCircle /> Aberto a projetos</span>
+                  <small>{a.info.availability}</small>
+                  <span className="online"><FiCircle /> {a.info.availabilityValue}</span>
                 </div>
               </Info>
             </InfoGrid>
@@ -305,13 +299,13 @@ const About = () => (
 
         <Reveal delay={120} variant="right">
           <StackCard data-tilt="3">
-            <h3>Minha stack</h3>
-            <p>Ferramentas modernas para entregar produtos rápidos, seguros e fáceis de manter.</p>
-            {STACK_GROUPS.map((group, g) => (
-              <Group key={group.title}>
-                <h4>{group.title}</h4>
+            <h3>{a.stackTitle}</h3>
+            <p>{a.stackText}</p>
+            {STACK_GROUPS.map((items, g) => (
+              <Group key={g}>
+                <h4>{a.stackGroups[g]}</h4>
                 <Chips>
-                  {group.items.map(({ name, icon: Icon }, i) => (
+                  {items.map(({ name, icon: Icon }, i) => (
                     <Chip key={name} style={{ ["--d" as string]: 350 + g * 180 + i * 55 }}>
                       <Icon /> {name}
                     </Chip>
@@ -324,6 +318,7 @@ const About = () => (
       </Grid>
     </Container>
   </Section>
-);
+  );
+};
 
 export default About;

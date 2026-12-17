@@ -4,7 +4,8 @@ import { FaGithub, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
 import { theme } from "../../global/theme";
 import { Container } from "../../global/styles";
 import { LINKS } from "../../data/content";
-import { NAV_ITEMS } from "../Header";
+import { NAV_IDS } from "../Header";
+import { useLang } from "../../i18n/context";
 import Logo from "../../assets/logo.png";
 import Reveal from "../Reveal";
 
@@ -121,7 +122,9 @@ const Copy = styled.p`
   color: ${theme.subtle};
 `;
 
-const Footer = () => (
+const Footer = () => {
+  const { t } = useLang();
+  return (
   <Wrapper>
     <Container>
       <Reveal duration={700}>
@@ -130,10 +133,10 @@ const Footer = () => (
           <img src={Logo} alt="" />
           Caio Lopes
         </Brand>
-        <Nav aria-label="Rodapé">
-          {NAV_ITEMS.map((i) => (
-            <a key={i.id} href={`#${i.id}`}>
-              {i.label}
+        <Nav aria-label={t.nav.footer}>
+          {NAV_IDS.map((id) => (
+            <a key={id} href={`#${id}`}>
+              {t.nav[id]}
             </a>
           ))}
         </Nav>
@@ -147,15 +150,16 @@ const Footer = () => (
           <IconLink href={LINKS.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp" data-magnetic="0.4">
             <FaWhatsapp />
           </IconLink>
-          <IconLink href="#inicio" aria-label="Voltar ao topo" className="top" data-magnetic="0.4">
+          <IconLink href="#inicio" aria-label={t.nav.backToTop} className="top" data-magnetic="0.4">
             <FiArrowUp />
           </IconLink>
         </Socials>
       </Row>
-      <Copy>© {new Date().getFullYear()} Caio Lopes. Todos os direitos reservados.</Copy>
+      <Copy>© {new Date().getFullYear()} Caio Lopes. {t.footer.rights}</Copy>
       </Reveal>
     </Container>
   </Wrapper>
-);
+  );
+};
 
 export default Footer;

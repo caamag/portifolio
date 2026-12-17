@@ -247,3 +247,59 @@ export const MobileMenu = styled.nav<{ $open: boolean }>`
       `}
   }
 `;
+
+/* PT | EN segmented toggle with a sliding thumb */
+export const LangSwitch = styled.div`
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  height: 34px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid ${theme.border};
+  background: rgba(15, 23, 42, 0.55);
+  flex-shrink: 0;
+
+  .thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    height: calc(100% - 6px);
+    border-radius: 999px;
+    background: rgba(34, 211, 238, 0.14);
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    box-shadow: 0 0 14px -4px ${theme.accent};
+    transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  button {
+    position: relative;
+    min-width: 36px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: ${theme.subtle};
+    transition: color 200ms ease;
+
+    &:hover {
+      color: ${theme.text};
+    }
+
+    &.on {
+      color: ${theme.accent};
+    }
+
+    &:focus-visible {
+      outline: 2px solid ${theme.accent};
+      outline-offset: 2px;
+    }
+  }
+
+  @media (max-width: 980px) {
+    margin-right: -20px; /* sits close to the menu button (Inner gap is 32px) */
+  }
+`;

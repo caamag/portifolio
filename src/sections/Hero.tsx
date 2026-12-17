@@ -3,12 +3,14 @@ import styled, { keyframes } from "styled-components";
 import { FiArrowRight, FiMessageCircle, FiZap, FiLayers } from "react-icons/fi";
 import { FaGithub, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
 import { theme } from "../global/theme";
-import { Container, GradientText, PrimaryButton, GhostButton, glass, floatY, spinAngle } from "../global/styles";
+import { Container, PrimaryButton, GhostButton, glass, floatY, spinAngle } from "../global/styles";
 import { LINKS, TECH, whatsappWithText } from "../data/content";
 import Profile from "../assets/profile.jpeg";
 import SplitText from "../fx/SplitText";
 import CountUp from "../fx/CountUp";
 import { useIntroDone, prefersReducedMotion } from "../fx/intro";
+import { useLang } from "../i18n/context";
+import { highlight } from "../i18n/highlight";
 
 const fadeUp = keyframes`
   from { opacity: 0; transform: translateY(20px); }
@@ -468,7 +470,7 @@ const CodeCard = styled(FloatCard)`
     clip-path: inset(0 100% 0 0);
   }
   html.is-ready & .line {
-    animation: ${type} 600ms steps(var(--n, 20)) both;
+    animation: ${type} 600ms steps(var(--n, 20), jump-start) both;
     animation-delay: calc(1900ms + var(--l) * 520ms);
   }
   .caret {
@@ -592,16 +594,18 @@ const useHeroPointer = (ref: RefObject<HTMLElement | null>) => {
   }, [ref]);
 };
 
-/** Character count per code line, so the typing effect steps one char at a time. */
-const CODE_CHARS = [17, 20, 18, 21, 2];
-const line = (l: number) =>
-  ({ ["--l" as string]: l, ["--n" as string]: CODE_CHARS[l] }) as CSSProperties;
+/** --n = character count of the line, so the typing effect steps one char at a time. */
+const line = (l: number, chars: number) =>
+  ({ ["--l" as string]: l, ["--n" as string]: chars }) as CSSProperties;
 
 const heroStack = [TECH.react, TECH.next, TECH.ts, TECH.node, TECH.nest, TECH.postgres, TECH.tailwind];
 
 const Hero = () => {
   const ref = useRef<HTMLElement>(null);
   const ready = useIntroDone();
+  const { t } = useLang();
+  const h = t.hero;
+  const code = h.code;
   useHeroPointer(ref);
 
   return (
@@ -613,32 +617,31 @@ const Hero = () => {
       <Grid>
         <Text>
           <Badge>
-            <i /> Disponível para novos projetos
+            <i /> {h.badge}
           </Badge>
           <Title>
             <SplitText active={ready} delay={250} stagger={60}>
-              Sites e plataformas web que <GradientText>geram resultado</GradientText> para o seu negócio.
+              {highlight(h.title)}
             </SplitText>
           </Title>
           <Lead>
-            Sou <strong>Caio Lopes</strong>, desenvolvedor full-stack. Transformo ideias em sites,
-            e-commerces e sistemas rápidos, modernos e prontos para escalar — do design ao deploy.
+            {h.leadBefore} <strong>Caio Lopes</strong>{h.leadAfter}
           </Lead>
           <Actions>
             <PrimaryButton href="#projetos" data-magnetic="0.35">
-              Ver projetos <FiArrowRight />
+              {h.seeProjects} <FiArrowRight />
             </PrimaryButton>
             <GhostButton
-              href={whatsappWithText("Olá Caio! Vim pelo seu portfólio e gostaria de conversar sobre um projeto.")}
+              href={whatsappWithText(h.talkMessage)}
               target="_blank"
               rel="noreferrer"
               data-magnetic="0.35"
             >
-              Vamos conversar <FiMessageCircle />
+              {h.talk} <FiMessageCircle />
             </GhostButton>
           </Actions>
           <Stack>
-            <span>Tecnologias que uso</span>
+            <span>{h.stack}</span>
             <StackIcons>
               {heroStack.map(({ name, icon: Icon }, i) => (
                 <TechIcon key={name} title={name} aria-label={name} style={{ ["--i" as string]: i }}>
@@ -664,15 +667,15 @@ const Hero = () => {
           <Glow />
           <Photo>
             <div className="frame">
-              <img src={Profile} alt="Foto de Caio Lopes" />
+              <img src={Profile} alt={h.photoAlt} />
             </div>
           </Photo>
 
           <StatTop>
             <div className="icon"><FiZap /></div>
             <div>
-              <strong><CountUp to={4} active={ready} delay={1100} />+ anos</strong>
-              <small>de experiência</small>
+              <strong><CountUp to={4} active={ready} delay={1100} />+ {h.years}</strong>
+              <small>{h.experience}</small>
             </div>
           </StatTop>
 
@@ -680,22 +683,29 @@ const Hero = () => {
             <div className="icon"><FiLayers /></div>
             <div>
               <strong>Full-stack</strong>
-              <small>front, back & mobile</small>
+              <small>{h.fullstackCaption}</small>
             </div>
           </StatMid>
 
           <CodeCard aria-hidden>
             <div className="bar"><i /><i /><i /></div>
-            <div className="line" style={line(0)}><span className="k">const</span> <span className="p">projeto</span> = {"{"}</div>
-            <div className="line" style={line(1)}>&nbsp;&nbsp;foco: <span className="s">"resultado"</span>,</div>
-            <div className="line" style={line(2)}>&nbsp;&nbsp;código: <span className="s">"limpo"</span>,</div>
-            <div className="line" style={line(3)}>&nbsp;&nbsp;entrega: <span className="s">"no prazo"</span></div>
-            <div className="line" style={line(4)}>{"}"}<span className="c">;</span><i className="caret" /></div>
+            <div className="line" style={line(0, `const ${code.name} = {`.length)}>
+              <span className="k">const</span> <span className="p">{code.name}</span> = {"{"}
+            </div>
+            {code.lines.map(([key, value], i) => {
+              const last = i === code.lines.length - 1;
+              return (
+                <div key={key} className="line" style={line(i + 1, `  ${key}: "${value}"${last ? "" : ","}`.length)}>
+                  &nbsp;&nbsp;{key}: <span className="s">"{value}"</span>{last ? null : ","}
+                </div>
+              );
+            })}
+            <div className="line" style={line(code.lines.length + 1, 2)}>{"}"}<span className="c">;</span><i className="caret" /></div>
           </CodeCard>
         </Visual>
       </Grid>
     </Container>
-    <ScrollCue href="#sobre" aria-label="Rolar para Sobre" />
+    <ScrollCue href="#sobre" aria-label={h.scrollCue} />
   </Wrapper>
   );
 };

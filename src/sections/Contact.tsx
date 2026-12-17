@@ -3,12 +3,14 @@ import styled, { keyframes } from "styled-components";
 import { FiSend } from "react-icons/fi";
 import { FaGithub, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
 import { theme } from "../global/theme";
-import { Container, Section, GradientText, glass, spinAngle, sweep } from "../global/styles";
+import { Container, Section, glass, spinAngle, sweep } from "../global/styles";
 import { LINKS, whatsappWithText } from "../data/content";
 import { Eyebrow } from "../components/SectionHeading";
 import Reveal from "../components/Reveal";
 import SplitText from "../fx/SplitText";
 import Scramble from "../fx/Scramble";
+import { useLang } from "../i18n/context";
+import { highlight } from "../i18n/highlight";
 
 const orbit = keyframes`
   0%, 100% { transform: translate(0, 0) scale(1); }
@@ -292,17 +294,11 @@ const Note = styled.p`
   color: ${theme.subtle};
 `;
 
-const PROJECT_TYPES = [
-  "Site institucional / Landing page",
-  "Plataforma web / SaaS",
-  "E-commerce",
-  "Integração / Zendesk App",
-  "Design System",
-  "Outro",
-];
-
 const Contact = () => {
-  const [form, setForm] = useState({ name: "", company: "", type: PROJECT_TYPES[0], message: "" });
+  const { t } = useLang();
+  const c = t.contact;
+  // project type is stored as an index so it survives a language switch
+  const [form, setForm] = useState({ name: "", company: "", type: "0", message: "" });
 
   const update =
     (field: keyof typeof form) =>
@@ -311,12 +307,7 @@ const Contact = () => {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const text = [
-      `Olá Caio! Me chamo ${form.name.trim()}${form.company.trim() ? `, da ${form.company.trim()}` : ""}.`,
-      `Tenho interesse em: ${form.type}.`,
-      "",
-      form.message.trim(),
-    ].join("\n");
+    const text = c.compose(form.name.trim(), form.company.trim(), c.types[Number(form.type)], form.message.trim());
     window.open(whatsappWithText(text), "_blank", "noopener");
   };
 
@@ -327,17 +318,14 @@ const Contact = () => {
           <Panel>
             <Intro>
               <Eyebrow>
-                <Scramble text="Vamos trabalhar juntos" />
+                <Scramble text={c.eyebrow} />
               </Eyebrow>
               <h2>
                 <SplitText delay={150}>
-                  Tem um projeto em mente? <GradientText>Vamos tirá-lo do papel.</GradientText>
+                  {highlight(c.title)}
                 </SplitText>
               </h2>
-              <p>
-                Conte um pouco sobre sua ideia e eu retorno com uma proposta. Respondo
-                normalmente no mesmo dia.
-              </p>
+              <p>{c.text}</p>
 
               <Channels>
                 <Channel href={LINKS.whatsapp} target="_blank" rel="noreferrer" style={{ ["--d" as string]: 0 }}>
@@ -366,34 +354,34 @@ const Contact = () => {
 
             <Form onSubmit={onSubmit}>
               <label>
-                Seu nome
-                <input required value={form.name} onChange={update("name")} placeholder="Como posso te chamar?" />
+                {c.name}
+                <input required value={form.name} onChange={update("name")} placeholder={c.namePlaceholder} />
               </label>
               <label>
-                Empresa
-                <input value={form.company} onChange={update("company")} placeholder="Opcional" />
+                {c.company}
+                <input value={form.company} onChange={update("company")} placeholder={c.companyPlaceholder} />
               </label>
               <label className="full">
-                Tipo de projeto
+                {c.type}
                 <select value={form.type} onChange={update("type")}>
-                  {PROJECT_TYPES.map((t) => (
-                    <option key={t}>{t}</option>
+                  {c.types.map((label, i) => (
+                    <option key={i} value={String(i)}>{label}</option>
                   ))}
                 </select>
               </label>
               <label className="full">
-                Sobre o projeto
+                {c.message}
                 <textarea
                   required
                   value={form.message}
                   onChange={update("message")}
-                  placeholder="Descreva sua ideia, objetivos e prazo desejado..."
+                  placeholder={c.messagePlaceholder}
                 />
               </label>
               <Submit type="submit" data-magnetic="0.15">
-                Enviar mensagem <FiSend />
+                {c.submit} <FiSend />
               </Submit>
-              <Note>Sua mensagem será aberta no WhatsApp, pronta para enviar.</Note>
+              <Note>{c.note}</Note>
             </Form>
           </Panel>
         </Reveal>

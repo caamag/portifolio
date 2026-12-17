@@ -1,8 +1,10 @@
 import styled, { keyframes } from "styled-components";
 import { FiCheck } from "react-icons/fi";
 import { theme } from "../global/theme";
-import { Container, Section, Card, GradientText, tiltable, spinAngle } from "../global/styles";
-import { SERVICES } from "../data/content";
+import { Container, Section, Card, tiltable, spinAngle } from "../global/styles";
+import { SERVICE_ICONS } from "../data/content";
+import { useLang } from "../i18n/context";
+import { highlight } from "../i18n/highlight";
 import SectionHeading from "../components/SectionHeading";
 import Reveal from "../components/Reveal";
 
@@ -155,22 +157,22 @@ const ServiceCard = styled(Card)`
   }
 `;
 
-const Services = () => (
+const Services = () => {
+  const { t } = useLang();
+  return (
   <Section id="servicos" style={{ background: "rgba(10, 15, 28, 0.4)" }}>
     <Container>
       <SectionHeading
         center
-        eyebrow="Serviços"
-        title={
-          <>
-            Como posso <GradientText>ajudar seu projeto</GradientText>
-          </>
-        }
-        subtitle="Do primeiro site à plataforma completa: soluções sob medida, com código de qualidade e foco no que importa para o seu negócio."
+        eyebrow={t.services.eyebrow}
+        title={highlight(t.services.title)}
+        subtitle={t.services.subtitle}
       />
       <Grid>
-        {SERVICES.map(({ icon: Icon, title, description, bullets }, i) => (
-          <Reveal key={title} delay={(i % 3) * 110} variant={(["left", "up", "right"] as const)[i % 3]}>
+        {t.services.items.map(({ title, description, bullets }, i) => {
+          const Icon = SERVICE_ICONS[i];
+          return (
+          <Reveal key={i} delay={(i % 3) * 110} variant={(["left", "up", "right"] as const)[i % 3]}>
             <ServiceCard data-tilt="10" style={{ ["--i" as string]: i }}>
               <div className="icon">
                 <Icon />
@@ -186,10 +188,12 @@ const Services = () => (
               </ul>
             </ServiceCard>
           </Reveal>
-        ))}
+          );
+        })}
       </Grid>
     </Container>
   </Section>
-);
+  );
+};
 
 export default Services;

@@ -3,19 +3,39 @@ import { FiArrowUpRight, FiMenu, FiX } from "react-icons/fi";
 import * as _ from "./style";
 import Logo from "../../assets/logo.png";
 import { whatsappWithText } from "../../data/content";
+import { useLang } from "../../i18n/context";
+import type { Lang } from "../../i18n/translations";
 
-export const NAV_ITEMS = [
-  { id: "inicio", label: "Início" },
-  { id: "sobre", label: "Sobre" },
-  { id: "servicos", label: "Serviços" },
-  { id: "projetos", label: "Projetos" },
-  { id: "processo", label: "Processo" },
-  { id: "contato", label: "Contato" },
-];
+export const NAV_IDS = ["inicio", "sobre", "servicos", "projetos", "processo", "contato"] as const;
+
+const LANGS: Lang[] = ["pt", "en"];
+
+const LangSwitch = () => {
+  const { lang, setLang, t } = useLang();
+  return (
+    <_.LangSwitch role="group" aria-label={t.langSwitch.label}>
+      <span className="thumb" style={{ transform: `translateX(${LANGS.indexOf(lang) * 100}%)` }} aria-hidden />
+      {LANGS.map((l) => (
+        <button
+          key={l}
+          type="button"
+          lang={l}
+          title={t.langSwitch[l]}
+          aria-pressed={lang === l}
+          className={lang === l ? "on" : ""}
+          onClick={() => setLang(l)}
+        >
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </_.LangSwitch>
+  );
+};
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { t } = useLang();
   const [active, setActive] = useState("inicio");
   const [hidden, setHidden] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -40,7 +60,7 @@ const Header = () => {
 
   // Highlight the nav item of the section currently in view.
   useEffect(() => {
-    const sections = NAV_ITEMS.map((i) => document.getElementById(i.id)).filter(
+    const sections = NAV_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => !!el
     );
     const observer = new IntersectionObserver(
@@ -72,7 +92,7 @@ const Header = () => {
     // fonts can shift link widths after first paint
     document.fonts?.ready.then(place);
     return () => window.removeEventListener("resize", place);
-  }, [active]);
+  }, [active, t]);
 
   const movePill = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const pill = pillRef.current;
@@ -91,37 +111,39 @@ const Header = () => {
   return (
     <_.Header $scrolled={scrolled || open} $hidden={hidden && !open}>
       <_.Inner>
-        <_.Brand href="#inicio" onClick={close} aria-label="Caio Lopes — início">
+        <_.Brand href="#inicio" onClick={close} aria-label={t.nav.home}>
           <img src={Logo} alt="" />
         </_.Brand>
 
-        <_.Nav aria-label="Navegação principal" ref={navRef} onMouseLeave={hidePill}>
+        <_.Nav aria-label={t.nav.main} ref={navRef} onMouseLeave={hidePill}>
           <span className="hover-pill" ref={pillRef} aria-hidden style={{ opacity: 0 }} />
-          {NAV_ITEMS.map((item) => (
+          {NAV_IDS.map((id) => (
             <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={active === item.id ? "active" : ""}
+              key={id}
+              href={`#${id}`}
+              className={active === id ? "active" : ""}
               onMouseEnter={movePill}
             >
-              {item.label}
+              {t.nav[id]}
             </a>
           ))}
           <span className="indicator" ref={indicatorRef} aria-hidden />
         </_.Nav>
 
+        <LangSwitch />
+
         <_.Cta
-          href={whatsappWithText("Olá Caio! Vim pelo seu portfólio e quero um orçamento.")}
+          href={whatsappWithText(t.cta.quoteMessage)}
           target="_blank"
           rel="noreferrer"
           data-magnetic="0.25"
         >
-          Solicitar orçamento <FiArrowUpRight />
+          {t.cta.quote} <FiArrowUpRight />
         </_.Cta>
 
         <_.MenuButton
           onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Fechar menu" : "Abrir menu"}
+          aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
           aria-expanded={open}
         >
           {open ? <FiX /> : <FiMenu />}
@@ -129,19 +151,19 @@ const Header = () => {
       </_.Inner>
 
       <_.MobileMenu $open={open}>
-        {NAV_ITEMS.map((item) => (
-          <a key={item.id} href={`#${item.id}`} onClick={close}>
-            {item.label}
+        {NAV_IDS.map((id) => (
+          <a key={id} href={`#${id}`} onClick={close}>
+            {t.nav[id]}
           </a>
         ))}
         <_.Cta
-          href={whatsappWithText("Olá Caio! Vim pelo seu portfólio e quero um orçamento.")}
+          href={whatsappWithText(t.cta.quoteMessage)}
           target="_blank"
           rel="noreferrer"
           $mobile
           onClick={close}
         >
-          Solicitar orçamento <FiArrowUpRight />
+          {t.cta.quote} <FiArrowUpRight />
         </_.Cta>
       </_.MobileMenu>
     </_.Header>

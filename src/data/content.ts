@@ -68,80 +68,19 @@ export const TECH = {
   git: { name: "Git", icon: FaGitAlt },
 } satisfies Record<string, Tech>;
 
-export const STACK_GROUPS: { title: string; items: Tech[] }[] = [
-  {
-    title: "Front-end",
-    items: [TECH.react, TECH.next, TECH.ts, TECH.js, TECH.tailwind, TECH.styled],
-  },
-  {
-    title: "Back-end & dados",
-    items: [TECH.node, TECH.nest, TECH.postgres, TECH.firebase],
-  },
-  {
-    title: "Mobile, plataformas & ferramentas",
-    items: [TECH.native, TECH.zendesk, TECH.storybook, TECH.git],
-  },
+// Text for the lists below lives in i18n/translations.ts, in the same order.
+
+export const STACK_GROUPS: Tech[][] = [
+  [TECH.react, TECH.next, TECH.ts, TECH.js, TECH.tailwind, TECH.styled],
+  [TECH.node, TECH.nest, TECH.postgres, TECH.firebase],
+  [TECH.native, TECH.zendesk, TECH.storybook, TECH.git],
 ];
 
-export type Service = {
-  icon: IconType;
-  title: string;
-  description: string;
-  bullets: string[];
-};
-
-export const SERVICES: Service[] = [
-  {
-    icon: FiMonitor,
-    title: "Sites & Landing Pages",
-    description:
-      "Páginas rápidas, responsivas e pensadas para converter visitantes em clientes.",
-    bullets: ["Design moderno", "SEO técnico", "Alta performance"],
-  },
-  {
-    icon: FiLayers,
-    title: "Plataformas Web & SaaS",
-    description:
-      "Sistemas sob medida com painel, autenticação, dashboards e regras de negócio.",
-    bullets: ["Front + back-end", "Escalável", "Painel administrativo"],
-  },
-  {
-    icon: FiShoppingBag,
-    title: "E-commerce",
-    description:
-      "Lojas virtuais com catálogo, carrinho e checkout fluido do início ao fim.",
-    bullets: ["Catálogo e carrinho", "Fluxo de compra", "Integrações"],
-  },
-  {
-    icon: FiLink,
-    title: "Integrações & Zendesk Apps",
-    description:
-      "Apps para Zendesk, automações e integrações com APIs para otimizar operações.",
-    bullets: ["Zendesk Apps", "Help Centers", "APIs e automações"],
-  },
-  {
-    icon: FiGrid,
-    title: "Design Systems",
-    description:
-      "Bibliotecas de componentes documentadas que mantêm seu produto consistente.",
-    bullets: ["Design tokens", "Componentes", "Storybook"],
-  },
-  {
-    icon: FiTrendingUp,
-    title: "Evolução & Manutenção",
-    description:
-      "Melhorias contínuas, refatoração e otimização de performance de projetos existentes.",
-    bullets: ["Refatoração", "Performance", "Suporte contínuo"],
-  },
-];
+export const SERVICE_ICONS: IconType[] = [FiMonitor, FiLayers, FiShoppingBag, FiLink, FiGrid, FiTrendingUp];
 
 export type Project = {
-  title: string;
-  category: string;
-  description: string;
   href: string;
   logo?: string;
-  wordmark?: { title: string; caption?: string };
   logoHeight?: number;
   invertLogo?: boolean;
   glow: string;
@@ -150,10 +89,6 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    title: "Kliq — minha startup de software",
-    category: "Startup · Fundador",
-    description:
-      "Startup de desenvolvimento de software que fundei: sistemas, sites, aplicativos e automações sob medida, com IA acelerando cada etapa do processo.",
     href: "https://www.kliq.website/",
     logo: KliqLogo,
     logoHeight: 40,
@@ -161,10 +96,6 @@ export const PROJECTS: Project[] = [
     tech: [TECH.react, TECH.ts, TECH.tailwind],
   },
   {
-    title: "Plataforma de mensageria",
-    category: "Plataforma SaaS",
-    description:
-      "Envio em massa, automações e mensagens individuais via WhatsApp, SMS e e-mail, com histórico e controle.",
     href: "https://conciex.com/produtos/conciex-messaging",
     logo: Message,
     logoHeight: 26,
@@ -172,10 +103,6 @@ export const PROJECTS: Project[] = [
     tech: [TECH.react, TECH.ts, TECH.zendesk],
   },
   {
-    title: "Gestão de tarefas",
-    category: "Plataforma SaaS",
-    description:
-      "Plataforma integrada com Zendesk para supervisores de operações gerirem as tarefas do time de suporte e atendimento.",
     href: "https://conciex.com/produtos/conciex-kanban",
     logo: Kanban,
     logoHeight: 24,
@@ -183,10 +110,6 @@ export const PROJECTS: Project[] = [
     tech: [TECH.react, TECH.ts, TECH.zendesk, TECH.tailwind],
   },
   {
-    title: "Lumio — Design System",
-    category: "Design System",
-    description:
-      "Design system criado do zero, com tokens de design, componentes reutilizáveis e documentação em Storybook.",
     href: "https://lumio-ui-website.vercel.app/",
     logo: Lumio,
     logoHeight: 44,
@@ -195,46 +118,10 @@ export const PROJECTS: Project[] = [
     tech: [TECH.react, TECH.ts, TECH.css, TECH.storybook],
   },
   {
-    title: "Página de vendas",
-    category: "Landing Page",
-    description:
-      "Página de vendas para pequenos negócios, com antes e depois interativo, calculadora de retorno e contadores animados. Toda a conversão leva ao WhatsApp.",
     href: "https://caio-magalhaes.vercel.app/",
-    wordmark: { title: "Página de vendas", caption: "sites que vendem" },
     glow: "rgba(79, 70, 229, 0.38)",
     tech: [TECH.html, TECH.css, TECH.js],
   },
 ];
 
-export const PROCESS: { icon: IconType; title: string; description: string }[] = [
-  {
-    icon: FiSearch,
-    title: "Descoberta",
-    description: "Entendo seu negócio, público e objetivos do projeto.",
-  },
-  {
-    icon: FiClipboard,
-    title: "Planejamento",
-    description: "Defino escopo, arquitetura, tecnologias e cronograma.",
-  },
-  {
-    icon: FiPenTool,
-    title: "Design",
-    description: "Estruturo layout e interface com foco em experiência e conversão.",
-  },
-  {
-    icon: FiCode,
-    title: "Desenvolvimento",
-    description: "Código limpo, escalável e com entregas parciais para validação.",
-  },
-  {
-    icon: FiCheckCircle,
-    title: "Testes",
-    description: "Revisão de bugs, performance e compatibilidade entre dispositivos.",
-  },
-  {
-    icon: FiSend,
-    title: "Entrega",
-    description: "Publicação em produção e suporte para evoluir o projeto.",
-  },
-];
+export const PROCESS_ICONS: IconType[] = [FiSearch, FiClipboard, FiPenTool, FiCode, FiCheckCircle, FiSend];

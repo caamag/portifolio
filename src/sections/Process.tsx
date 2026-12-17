@@ -1,7 +1,9 @@
 import styled, { keyframes } from "styled-components";
 import { theme } from "../global/theme";
-import { Container, Section, GradientText } from "../global/styles";
-import { PROCESS } from "../data/content";
+import { Container, Section } from "../global/styles";
+import { PROCESS_ICONS } from "../data/content";
+import { useLang } from "../i18n/context";
+import { highlight } from "../i18n/highlight";
 import SectionHeading from "../components/SectionHeading";
 import Reveal from "../components/Reveal";
 import { useInView } from "../fx/useInView";
@@ -181,23 +183,22 @@ const Step = styled.li`
 `;
 
 const Process = () => {
+  const { t } = useLang();
   const [ref, on] = useInView<HTMLOListElement>({ threshold: 0.3 });
   return (
   <Section id="processo" style={{ background: "rgba(10, 15, 28, 0.4)" }}>
     <Container>
       <SectionHeading
         center
-        eyebrow="Como trabalho"
-        title={
-          <>
-            Um processo <GradientText>claro e transparente</GradientText>
-          </>
-        }
-        subtitle="Você acompanha cada etapa e sabe exatamente o que está sendo feito — sem surpresas no caminho."
+        eyebrow={t.process.eyebrow}
+        title={highlight(t.process.title)}
+        subtitle={t.process.subtitle}
       />
       <Steps ref={ref} className={on ? "on" : ""}>
-        {PROCESS.map(({ icon: Icon, title, description }, i) => (
-          <Reveal key={title} delay={i * 140} variant="scale">
+        {t.process.items.map(({ title, description }, i) => {
+          const Icon = PROCESS_ICONS[i];
+          return (
+          <Reveal key={i} delay={i * 140} variant="scale">
             <Step style={{ ["--i" as string]: i }}>
               <div className="icon">
                 <Icon />
@@ -207,7 +208,8 @@ const Process = () => {
               <p>{description}</p>
             </Step>
           </Reveal>
-        ))}
+          );
+        })}
       </Steps>
     </Container>
   </Section>
